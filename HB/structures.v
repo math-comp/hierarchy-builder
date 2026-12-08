@@ -459,7 +459,7 @@ HB.mixin Record MixinName T & Factory1 T & … & FactoryN T := {
 
 *)
 
-#[arguments(raw)] Elpi Command HB.mixin.
+#[arguments(raw(located))] Elpi Command HB.mixin.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
@@ -640,7 +640,7 @@ HB.structure Definition StructureName params :=
   - [#[verbose]] for a verbose output.
 *)
 
-#[arguments(raw)] Elpi Command HB.structure.
+#[arguments(raw(located))] Elpi Command HB.structure.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
@@ -660,7 +660,7 @@ Elpi Accumulate lp:{{
 :name "start"
 main [const-decl N (some B) Arity] :- std.do! [
   % compute the universe for the structure (default )
-  prod-last {coq.arity->term Arity} Ty,
+  prod-last {coq.strip-located {coq.arity->term Arity} } Ty,
   if (ground_term Ty) (Sort = Ty) (Sort = {{Type}}), sort Univ = Sort,
   with-attributes (with-logging (structure.declare N B Univ)),
 ].
@@ -773,7 +773,7 @@ HB.instance Definition N Params := Factory.Build Params T …
       them
 *)
 
-#[arguments(raw)] Elpi Command HB.instance.
+#[arguments(raw(located))] Elpi Command HB.instance.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
@@ -815,7 +815,7 @@ Elpi Export HB.instance.
 
 (** [HB.factory] declares a factory. It has the same syntax of [HB.mixin] *)
 
-#[arguments(raw)] Elpi Command HB.factory.
+#[arguments(raw(located))] Elpi Command HB.factory.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
@@ -898,7 +898,7 @@ HB.end.
     - [#[verbose]] for a verbose output.
 *)
 
-#[arguments(raw)] Elpi Command HB.builders.
+#[arguments(raw(located))] Elpi Command HB.builders.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
@@ -1142,7 +1142,7 @@ HB.instance Definition _ : Ml ... T := ml.
 
 *)
 
-#[arguments(raw)] Elpi Command HB.declare.
+#[arguments(raw(located))] Elpi Command HB.declare.
 Elpi Accumulate Db hb.db.
 Elpi Accumulate File "HB/common/stdpp.elpi".
 Elpi Accumulate File "HB/common/database.elpi".
