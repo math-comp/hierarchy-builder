@@ -339,6 +339,7 @@ add-mixin T FGR MakeCanon MissingMixin [MixinSrcCl, BuilderDeclCl] CSL :- std.do
          with-locality (log.coq.CS.declare-instance C),
          CSL = [pr "_" C]
      ]) (CSL = []),
+   @global! => coq.TC.declare-instance (const C) 0
 ].
 
 func add-all-mixins term, factoryname, list mixinname, bool

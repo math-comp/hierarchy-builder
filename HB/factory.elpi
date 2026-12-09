@@ -253,6 +253,17 @@ declare-asset Arg AssetKind :- std.do! [
   )
 ].
 
+func build-abbrev.nil gref, list term, name, term,
+  (term -> list (w-args mixinname)) -> term.
+build-abbrev.nil GR Params Kname Ty ML Out :-
+  pi k\ coq.mk-n-holes {std.length (ML k)} Holes,
+  Out = fun Kname Ty k\ {coq.mk-app (global GR)
+    {std.flatten [Params, [k], Holes]}}.
+    
+func build-abbrev gref, mixins -> term.
+build-abbrev GR MLwP Tm :-
+  w-params.fold MLwP mk-fun (build-abbrev.nil GR) Tm.
+
 pred declare-mixin-or-factory i:list prop, i:list constant, i:list term, i:term,
   i:term, i:record-decl, i:list-w-params factoryname, i:id, i:asset.
 declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
@@ -278,6 +289,7 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
   GRK = indc K,
   @global! => log.coq.arguments.set-implicit (indt R) [[]],
   @global! => log.coq.arguments.set-implicit GRK [[]],
+  coq.TC.declare-class (indt R),
 
   factories-provide GRFSwP MLwP,
   w-params.nparams MLwP NParams,
@@ -291,16 +303,18 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
 
   if-verbose (coq.say {header} "declare notation Build"),
 
-  GRDepsClauses => phant.of-gref ff GRK [] PhGRK,
-  GRDepsClauses => phant.add-abbreviation "Build" PhGRK BuildConst BuildAbbrev,
+  coq.notation.add-abbreviation "Build" {calc (NParams + 1)}
+                                  {build-abbrev GRK MLwP} ff BuildAbbrev,
 
   if-verbose (coq.say {header} "declare notation axioms"),
 
   if (D = asset-mixin)
-     ((GRDepsClauses => mk-factory-abbrev "axioms" (indt R) FRClauses FactAbbrev),
-      (GRDepsClauses => FRClauses => declare-id-builder (indt R) IdBuilderClause),
-      Clauses = [IdBuilderClause|FRClauses])
-     (GRDepsClauses => mk-factory-abbrev "axioms" (indt R) Clauses FactAbbrev),
+     ((GRDepsClauses => 
+         declare-id-builder (indt R) IdBuilderClause),
+     Clauses = [IdBuilderClause]) (Clauses = []),
+
+  coq.notation.add-abbreviation "axioms" {calc (NParams + 1)}
+                                  {build-abbrev (indt R) MLwP} ff FactAbbrev,
 
   if-verbose (coq.say {header} "start module Exports"),
 
@@ -309,7 +323,7 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
     is-factory (indt R),
     factory->constructor (indt R) GRK,
     factory->nparams (indt R) NParams,
-    phant-abbrev GRK (const BuildConst) BuildAbbrev,
+    phant-abbrev (indt R) (indt R) BuildAbbrev, 
     % gref->deps GRFSort MLwP,
     % factory-sort FactorySortCoe,
   ]] NewClauses,
@@ -328,7 +342,7 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
 
   export.module {calc (Module ^ ".Exports")} Exports,
 
-  GRDepsClauses => declare-abbrev Module FactAbbrev _,
+  GRDepsClauses => declare-abbrev Module (by-phantabbrev FactAbbrev) _,
 ].
 
 
