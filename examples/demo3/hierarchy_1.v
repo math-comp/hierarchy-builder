@@ -41,7 +41,6 @@ HB.factory Record Ring_of_MulMonoid A & MulMonoid A := {
   mulrDr : right_distributive mul add;
 }.
 
-Fail #[log,verbose]
 HB.builders Context A (a : Ring_of_MulMonoid A).
 
   HB.instance
