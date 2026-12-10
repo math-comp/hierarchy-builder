@@ -337,6 +337,7 @@ get-structure-class-projection (indt S) T :- !,
   T = global (const P).
 get-structure-class-projection S _ :- coq.error "get-structure-class-projection: not a structure" S.
 
+% finds the constructor of a record
 func get-constructor gref -> gref.
 get-constructor (indt R) (indc K) :- !,
  if (coq.env.indt R _ _ _ _ [K] _) true (coq.error "Not a record" R).

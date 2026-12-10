@@ -256,13 +256,16 @@ declare-asset Arg AssetKind :- std.do! [
 func build-abbrev.nil gref, list term, name, term,
   (term -> list (w-args mixinname)) -> term.
 build-abbrev.nil GR Params Kname Ty ML Out :-
-  pi k\ coq.mk-n-holes {std.length (ML k)} Holes,
-  Out = fun Kname Ty k\ {coq.mk-app (global GR)
-    {std.flatten [Params, [k], Holes]}}.
+  (pi k\ coq.mk-n-holes {std.length (ML k)} (Holes k)),
+  Out = (fun Kname Ty k\ {coq.mk-app (global GR) {std.flatten [Params, [k], Holes k]}}).
     
 func build-abbrev gref, mixins -> term.
 build-abbrev GR MLwP Tm :-
-  w-params.fold MLwP mk-fun (build-abbrev.nil GR) Tm.
+  w-params.fold MLwP mk-fun (build-abbrev.nil GR) Tm1,
+  std.assert-ok! (coq.typecheck Tm1 TyOut1) "WWW",
+  mk-eta (-1) TyOut1 Tm1 Tm2,
+  (pi GR\ copy (app[global GR|_]) _ :- pack? GR _) =!=> copy Tm2 Tm.
+
 
 pred declare-mixin-or-factory i:list prop, i:list constant, i:list term, i:term,
   i:term, i:record-decl, i:list-w-params factoryname, i:id, i:asset.

@@ -151,29 +151,10 @@ Definition regular (R : Type) := R.
 
 HB.instance Definition regular_AG (R : AddAG.type) :=
   AddAG_of_TYPE.Build (regular (AddAG.sort R)) zero add opp addrA addrC add0r addNr.
-Set Typeclasses Debug.
 
-Print HintDb typeclass_instances.
-Definition regular_LModule (R : Ring.type) :=
-  @LModule_of_AG.Axioms_ R (regular (Ring.sort R))
-    (hierarchy_0_AddAG_of_TYPE__to__hierarchy_0_AddComoid_of_TYPE R) _ mul
-    (fun _ _ _ => mulrDl _ _ _) mulrDr mulrA mul1r.
-
-(* BUG: The wrong mixin is inferred by TC. I guess we really need HB to take over here! *)
-#[refine] Definition regular_LModule_wrong (R : Ring.type) :=
-  @LModule_of_AG.Axioms_ R (regular (Ring.sort R))
-    _ _ mul
-    (fun _ _ _ => mulrDl _ _ _) mulrDr mulrA mul1r.
-(* case: R => s [m1 m2 m3]. *)
-(* typeclasses eauto. *)
-pose x := hierarchy_0_AddAG_of_TYPE__to__hierarchy_0_AddAG_of_AddComoid .
-unfold Builders_1.to_AddComoid_of_TYPE in x.
-simpl in x.
-simpl. unfold Ring.class.
-case: R.
-Abort.
-
-HB.instance Definition _ R := @regular_LModule R.
+HB.instance Definition regular_LModule (R : Ring.type) :=
+  @LModule_of_AG.Build R (regular (Ring.sort R)) mul
+    (fun v a b => mulrDl a b v) mulrDr mulrA mul1r.
 
 From Corelib Require Import BinNums IntDef.
 

@@ -86,6 +86,7 @@ From HB Extra Dependency "pack.elpi" as pack.
 From HB Extra Dependency "status.elpi" as status.
 From HB Extra Dependency "structure.elpi" as structure.
 From HB Extra Dependency "check.elpi" as check.
+From HB Extra Dependency "tc_solver.elpi" as tc_solver.
 From HB Extra Dependency "builders_synterp.elpi" as builders_synterp.
 From HB Extra Dependency "export_synterp.elpi" as export_synterp.
 From HB Extra Dependency "factory_synterp.elpi" as factory_synterp.
@@ -342,6 +343,23 @@ solve (goal _ _ Ty _ Args as G) GLS :- with-attributes (with-logging (std.do! [
 
 }}.
 Elpi Export HB.pack.
+
+
+Elpi Tactic HB.tc_solver.
+Elpi Accumulate Db hb.db.
+Elpi Accumulate File tc_solver.
+Elpi Accumulate lp:{{
+
+:name "start"
+msolve GL NGL :- tc_solver.main GL NGL.
+
+}}.
+
+Declare ML Module "rocq-elpi.tc".
+Elpi TC Solver Register HB.tc_solver.
+Elpi TC Solver Activate HB.tc_solver.
+Elpi TC Solver Override HB.tc_solver All.
+
 
 (* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% *)
 (* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% *)
