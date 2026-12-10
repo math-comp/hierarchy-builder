@@ -302,15 +302,15 @@ build-list-w-params [] TheType Factories (w-params.nil Name TT1 R) :- std.do! [
 func copy-pack-holes term, term, term -> term.
 copy-pack-holes TheType NewType Term Out :- std.do! [
   (pi Args NewArgs CSInstance ParamsRev ParamsRevCopy Pack \
-    (copy (app[global Pack | Args]) (app[global Pack | NewArgs]) :- pack? Pack _,
+    (copy (app[global Pack | Args]) (app[global Pack | NewArgs]) :- pack? Pack _ _,
       std.rev Args [CSInstance,TheType|ParamsRev], !,
       std.map ParamsRev copy ParamsRevCopy,
       std.rev [{{ lib:elpi.hole }},NewType|ParamsRevCopy] NewArgs)) =>
   copy Term Out,
 ].
 
-func pack? gref -> classname.
-pack? (indc K) C :-
+func pack? gref -> classname, structure.
+pack? (indc K) C (indt I) :-
   coq.env.indc K _ _ _ KTy, prod-last-gref KTy (indt I), % TODO: use new API
   std.once (class-def (class C (indt I) _)).
 
@@ -342,7 +342,7 @@ prod-last X X :- !.
 
 func prod-last-gref term -> gref.
 prod-last-gref (prod N S X) GR :- !, @pi-decl N S x\ prod-last-gref (X x) GR.
-prod-last-gref X GR :- coq.term->gref X GR.
+prod-last-gref X GR :- coq.term->gref X GR1, GR = GR1. % the bug is in the term->gref
 
 % saturate a type constructor with holes
 func saturate-type-constructor term -> term.

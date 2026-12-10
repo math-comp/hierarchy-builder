@@ -88,7 +88,7 @@ Arguments compoA {C a b c d} : rename.
 
 (* the discrete category on a type cannot be the default, we make an alias *)
 Definition discrete (T : U) := T.
-HB.instance Definition _ T := @IsPreCat.Build (discrete T) (fun x y => x = y)
+HB.instance Definition _ T := IsPreCat.Build_ (discrete T) (fun x y => x = y)
   (fun=> erefl) (@etrans _).
 Lemma etransA T (a b c d : discrete T) (f : a ~> b) (g : b ~> c) (h : c ~> d) :
     f \; (g \; h) = (f \; g) \; h.
@@ -99,7 +99,7 @@ HB.instance Definition _ T := PreCat_IsCat.Build (discrete T) (@etrans_id _)
 (* the category of the unit type is the discrete one *)
 HB.instance Definition _ := Cat.copy unit (discrete unit).
 
-HB.instance Definition _ := @IsPreCat.Build U (fun A B => A -> B)
+HB.instance Definition _ := IsPreCat.Build_ U (fun A B => A -> B)
   (fun a => idfun) (fun a b c (f : a -> b) (g : b -> c) => (g \o f)%function).
 HB.instance Definition _ := PreCat_IsCat.Build U (fun _ _ _ => erefl)
   (fun _ _ _ => erefl) (fun _ _ _ _ _ _ _ => erefl).
@@ -599,7 +599,10 @@ HB.factory Record IsJoinMonad (C : precat) (M : C -> C) & @PreFunctor C C M := {
   join_square : forall a, M <$> join a \; join _ = join _ \; join _
 }.
 HB.builders Context C M & IsJoinMonad C M.
-  HB.instance Definition _ := IsMonad.Build C M
+  (* OUTPUT BORKED *) HB.about IsMonad.Build.
+  Print IsMonad.Build.
+  (* HB.instance *)
+  Definition _xx := IsMonad.Build C M
     (fun a b f => erefl) unit_join join_unit join_square.
 HB.end.
 

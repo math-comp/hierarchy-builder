@@ -261,11 +261,33 @@ build-abbrev.nil GR Params Kname Ty ML Out :-
     
 func build-abbrev gref, mixins -> term.
 build-abbrev GR MLwP Tm :-
-  w-params.fold MLwP mk-fun (build-abbrev.nil GR) Tm1,
-  std.assert-ok! (coq.typecheck Tm1 TyOut1) "WWW",
-  mk-eta (-1) TyOut1 Tm1 Tm2,
-  (pi GR\ copy (app[global GR|_]) _ :- pack? GR _) =!=> copy Tm2 Tm.
+  w-params.fold MLwP mk-fun (build-abbrev.nil GR) Tm.
 
+func build-typed-abbrev gref, list implicit_kind, gref, mixins -> term.
+build-typed-abbrev _SGR Imp GR MLwP Tm :-
+  coq.env.typeof GR GRTy,
+  mk-eta (-1) GRTy {coq.env.global GR} EtaGR,
+  (pi GR\ copy (app[global GR|_]) _ :- pack? GR _ _) =!=> % it can by any other structure
+    build-typed-abbrev.aux MLwP Imp EtaGR Tm.
+
+func build-typed-abbrev.aux mixins, list implicit_kind, term -> term.
+build-typed-abbrev.aux (w-params.cons N Ty F) Imp (fun _ _ G) (fun {coq.id->name N} Ty R) :-
+  (Imp = [_|Imp1] ; Imp1 = []), !,
+  @pi-parameter N Ty x\ build-typed-abbrev.aux (F x) Imp1 (G x) (R x).
+build-typed-abbrev.aux (w-params.nil N Ty F) Imp (fun _ _ G) (fun {coq.id->name N} Ty R) :-
+  (Imp = [_|Imp1] ; Imp1 = []), !,
+  @pi-parameter N Ty x\ build-typed-abbrev.aux2 (F x) Imp1 (G x) (R x).
+
+func build-typed-abbrev.aux2 list (w-args mixinname), list implicit_kind, term -> term.
+build-typed-abbrev.aux2 _ _ (app _ as T) T.
+build-typed-abbrev.aux2 [_|ML] [_|Im] (fun _ _ F) R :- build-typed-abbrev.aux2 ML Im (F _) R.
+build-typed-abbrev.aux2 [_|ML] [] (fun _ _ F) R :- build-typed-abbrev.aux2 ML [] (F _) R.
+build-typed-abbrev.aux2 [] [maximal|Im] (fun _ _ F) R :- build-typed-abbrev.aux2 [] Im (F _) R.
+build-typed-abbrev.aux2 [] [implicit|Im] (fun _ _ F) R :- build-typed-abbrev.aux2 [] Im (F _) R.
+build-typed-abbrev.aux2 [] [explicit|Im] (fun N T F) (fun N T1 R) :-
+  copy T T1, @pi-decl N T1 x\ build-typed-abbrev.aux2 [] Im (F x) (R x).
+build-typed-abbrev.aux2 [] [] (fun N T F) (fun N T1 R) :-
+  copy T T1, @pi-decl N T1 x\ build-typed-abbrev.aux2 [] [] (F x) (R x).
 
 pred declare-mixin-or-factory i:list prop, i:list constant, i:list term, i:term,
   i:term, i:record-decl, i:list-w-params factoryname, i:id, i:asset.
@@ -290,6 +312,7 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
 
   coq.env.indt R tt _ _ _ [K] _,
   GRK = indc K,
+  coq.arguments.implicit GRK [KImplicits], % as inferred by Rocq
   @global! => log.coq.arguments.set-implicit (indt R) [[]],
   @global! => log.coq.arguments.set-implicit GRK [[]],
   coq.TC.declare-class (indt R),
@@ -307,7 +330,9 @@ declare-mixin-or-factory MixinSrcClauses SectionCanonicalInstance
   if-verbose (coq.say {header} "declare notation Build"),
 
   coq.notation.add-abbreviation "Build" {calc (NParams + 1)}
-                                  {build-abbrev GRK MLwP} ff BuildAbbrev,
+    {build-typed-abbrev (indt R) KImplicits GRK MLwP} ff BuildAbbrev,
+  coq.notation.add-abbreviation "Build_" {calc (NParams + 1)}
+    {build-typed-abbrev (indt R) [] GRK MLwP} ff _,
 
   if-verbose (coq.say {header} "declare notation axioms"),
 

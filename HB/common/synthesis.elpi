@@ -52,7 +52,7 @@ class-of-phant (app[global GR|_]) Y Z X :- class-def (class X GR _), !, get-cons
 func infer-holes-depending-on-pack term, term -> term.
 infer-holes-depending-on-pack T (app [global GR | Args]) S :-
   ((coq.gref->id GR GRS, rex.match "phant.*" GRS /*TODO: phant-clone? GR N*/);
-    pack? GR _),
+    pack? GR _ _),
   coq.env.typeof GR Ty, class-of-phant Ty KC SC C,
   factory->nparams C N,
   std.take N Args Params, !,
