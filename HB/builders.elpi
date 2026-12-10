@@ -1,6 +1,12 @@
 /*        Hierarchy Builder: algebraic hierarchies made easy
     This software is released under the terms of the MIT license              */
 
+accumulate HB/common/database.
+accumulate HB/common/log.
+accumulate HB/context.
+accumulate HB/export.
+accumulate HB/factory.
+
 namespace builders {
 
 func begin context-decl ->.
@@ -65,8 +71,6 @@ builders.end :- std.do! [
 /* ----------------------------- private code ------------------------------ */
 /* ------------------------------------------------------------------------- */
 
-func factory.cdecl->w-mixins context-decl -> w-mixins context-decl.
-
 namespace builders.private {
 
 % [declare-1-builder (builder _ F M B) From MoreFrom] Given B of type FB, it
@@ -102,9 +106,9 @@ func postulate-factory-abbrev term, list term, id, factoryname -> term.
 postulate-factory-abbrev TheType Params Name Falias TheFactory :- std.do! [
   std.assert-ok! (factory-alias->gref Falias F) "HB",
   phant-abbrev F _ Fabv,
-  coq.notation.abbreviation Fabv {std.append Params [TheType]} Package,
+  coq.notation.abbreviation Fabv {std.append Params [TheType]} Package?,
   Msg is "Unable to declare factory " ^ Name,
-  std.assert-ok! (coq.typecheck-ty Package _) Msg,
+  std.assert-ok! (coq.elaborate-ty-skeleton Package? _ Package) Msg,
   log.coq.env.add-section-variable-noimplicits Name Package C,
   TheFactory = global (const C),
 ].

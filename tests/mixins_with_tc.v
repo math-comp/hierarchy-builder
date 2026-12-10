@@ -1,0 +1,59 @@
+From HB Require Import structures.
+From Corelib Require Import ssreflect BinNums IntDef.
+
+#[verbose, log]
+HB.mixin Record AddComoid_of_Type A := {
+  zero : A;
+  add : A -> A -> A;
+  addrA : forall x y z, add x (add y z) = add (add x y) z;
+  addrC : forall x y, add x y = add y x;
+  add0r : forall x, add zero x = x;
+}.
+#[verbose, log(raw)]
+HB.structure Definition AddComoid := { A of AddComoid_of_Type A }.
+
+Notation "0" := zero.
+Infix "+" := add.
+
+Check forall (M : AddComoid.type) (x : M), x + x = 0.
+
+HB.mixin Record AbelianGrp_of_AddComoid A & AddComoid_of_Type A := {
+  opp : A -> A;
+  (* addNr : forall x, opp x + x = 0; *)
+}.
+HB.structure Definition AbelianGrp := { A of AbelianGrp_of_AddComoid A & }.
+
+Print AbelianGrp_of_AddComoid.axioms_.
+Print AbelianGrp_of_AddComoid.
+Notation "- x" := (opp x).
+
+(* Lemma example (G : AbelianGrp.type) (x : G) : x + (- x) = - 0. *)
+(* Proof. by rewrite addrC addNr -[LHS](addNr zero) addrC add0r. Qed. *)
+
+Axiom Z_add_assoc : forall x y z, Z.add x (Z.add y z) = Z.add (Z.add x y) z.
+Axiom Z_add_comm : forall x y, Z.add x y = Z.add y x.
+Axiom Z_add_0_l : forall x, Z.add Z0 x = x.
+Axiom Z_add_opp_diag_l : forall x, Z.add (Z.opp x) x = Z0.
+
+HB.instance Definition Z_CoMoid := AddComoid_of_Type.Build Z Z0 Z.add Z_add_assoc Z_add_comm Z_add_0_l.
+
+Set Printing All.
+(* Print HintDb typeclass_instances. *)
+(* Definition Z_AbGrp := @AbelianGrp_of_AddComoid.Build Z Z.opp Z_add_opp_diag_l. *)
+Existing Class AddComoid_of_Type.axioms_.
+(* Hint Extern 0 (AddComoid_of_Type.axioms_ Z) => *)
+Existing Instance Z_CoMoid.      
+
+HB.instance Definition Z_AbGrp := @AbelianGrp_of_AddComoid.Build Z Z.opp. (* Z_add_opp_diag_l. *)
+Print Z_AbGrp.
+
+Print AbelianGrp_of_AddComoid.Axioms_.
+
+#[program]
+Definition option_Comoid (T : AddComoid.type) : AddComoid_of_Type (option T) := AddComoid_of_Type.Build (option T) None _ _ _ _.
+Next Obligation. Admitted.
+Next Obligation. Admitted.
+Next Obligation. Admitted.
+Next Obligation. Admitted.
+
+

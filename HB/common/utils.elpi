@@ -3,7 +3,9 @@
 
 
 % This file contains some HB specific utilities
-accumulate HB/common/utils-synterp.
+accumulate HB/common/database_signature. % w-params, builder ...
+accumulate HB/common/utils_synterp.
+accumulate HB/common/stdpp.
 
 shorten coq.{ term->gref, subst-fun, safe-dest-app, mk-app, mk-eta, subst-prod }.
 
@@ -26,11 +28,9 @@ with-locality P :-
 func acc-clause scope, prop.
 acc-clause Scope C :- coq.elpi.accumulate Scope "hb.db" (clause _ _ C).
 
-/* Uncomment and remove HB/common/compat_acc_clauses_*.elpi once requiring coq-elpi >= 1.18.0,
-   which implies Coq >= 8.17
-pred acc-clauses i:scope, i:list prop.
+:index (1)
+func acc-clauses scope, list prop.
 acc-clauses Scope CL :- coq.elpi.accumulate-clauses Scope "hb.db" {std.map CL (c\r\ r = clause _ _ c)}.
-*/
 
 % TODO: Should this only be used for gref that are factories? (and check in the first/second branch so?)
 % Should we make this an HO predicate, eg "located->gref S L is-factory? GR"
@@ -302,15 +302,15 @@ build-list-w-params [] TheType Factories (w-params.nil Name TT1 R) :- std.do! [
 func copy-pack-holes term, term, term -> term.
 copy-pack-holes TheType NewType Term Out :- std.do! [
   (pi Args NewArgs CSInstance ParamsRev ParamsRevCopy Pack \
-    (copy (app[global Pack | Args]) (app[global Pack | NewArgs]) :- pack? Pack _,
+    (copy (app[global Pack | Args]) (app[global Pack | NewArgs]) :- pack? Pack _ _,
       std.rev Args [CSInstance,TheType|ParamsRev], !,
       std.map ParamsRev copy ParamsRevCopy,
       std.rev [{{ lib:elpi.hole }},NewType|ParamsRevCopy] NewArgs)) =>
   copy Term Out,
 ].
 
-func pack? gref -> classname.
-pack? (indc K) C :-
+func pack? gref -> classname, structure.
+pack? (indc K) C (indt I) :-
   coq.env.indc K _ _ _ KTy, prod-last-gref KTy (indt I), % TODO: use new API
   std.once (class-def (class C (indt I) _)).
 
@@ -342,7 +342,7 @@ prod-last X X :- !.
 
 func prod-last-gref term -> gref.
 prod-last-gref (prod N S X) GR :- !, @pi-decl N S x\ prod-last-gref (X x) GR.
-prod-last-gref X GR :- coq.term->gref X GR.
+prod-last-gref X GR :- coq.term->gref X GR1, GR = GR1. % the bug is in the term->gref
 
 % saturate a type constructor with holes
 func saturate-type-constructor term -> term.

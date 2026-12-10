@@ -154,7 +154,7 @@ HB.instance Definition regular_AG (R : AddAG.type) :=
 
 HB.instance Definition regular_LModule (R : Ring.type) :=
   LModule_of_AG.Build R (regular (Ring.sort R)) mul
-    (fun _ _ _ => mulrDl _ _ _) mulrDr mulrA mul1r.
+    (fun v a b => mulrDl a b v) mulrDr mulrA mul1r.
 
 From Corelib Require Import BinNums IntDef.
 

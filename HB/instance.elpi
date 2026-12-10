@@ -1,6 +1,9 @@
 /*        Hierarchy Builder: algebraic hierarchies made easy
     This software is released under the terms of the MIT license              */
 
+accumulate HB/common/log.
+accumulate HB/common/synthesis.
+
 namespace instance {
 
 % [declare-existing T F] equips T with all the canonical structures that can be
@@ -336,6 +339,7 @@ add-mixin T FGR MakeCanon MissingMixin [MixinSrcCl, BuilderDeclCl] CSL :- std.do
          with-locality (log.coq.CS.declare-instance C),
          CSL = [pr "_" C]
      ]) (CSL = []),
+  %  @global! => std.spy (coq.TC.declare-instance (const C) 0)
 ].
 
 func add-all-mixins term, factoryname, list mixinname, bool

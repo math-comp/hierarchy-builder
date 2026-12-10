@@ -1,0 +1,53 @@
+accumulate HB/common/database.
+
+namespace tc_solver {
+
+func is-this-mixin mixinname, pair mixinname term -> term.
+is-this-mixin F (pr F I) I.
+
+func main1 goal -> list sealed-goal.
+main1 (goal _Ctx _ Ty _ _ as G) [] :- std.do! [
+%   coq.say "solve 1 TC" {coq.pp->string {coq.goal->pp G}},
+  factory? Ty (triple Factory _Params Key),
+  (Key = global _ ; Key = app[global _ | _]),
+  mixin->first-class Factory C,
+  class-def (class C S Cdef),
+  list-w-params_list Cdef ClassMixins,
+  structure-nparams S NP,
+  get-structure-sort-projection S P,
+  coq.mk-n-holes NP Params,
+  coq.mk-app P {std.append Params [StructInstance]} LHS,
+  std.assert-ok! (coq.typecheck LHS _) "Bad CS search trigger",
+  std.assert-ok! (coq.unify-eq LHS Key) "Cannot find an instance",
+  get-constructor C CK,
+  get-constructor S SK,
+  coq.mk-n-holes {std.length ClassMixins} MixHoles,
+  coq.mk-app {coq.env.global CK} {std.flatten [Params,[Key],MixHoles]} ClassPattern,
+  coq.mk-app {coq.env.global SK} {std.flatten [Params,[Key],[ClassPattern]]} StructPattern,
+  std.assert-ok! (coq.typecheck StructPattern _) "Bad mixin extraction pattern",
+  std.assert-ok! (coq.unify-eq StructInstance StructPattern) "Cannot extract the mixin",
+  std.zip ClassMixins MixHoles Solutions,
+  std.map-filter Solutions (is-this-mixin Factory) [This],
+  if (coq.typecheck This Ty ok) true
+     (coq.error "Some mixins were not inferred by HB, but rather deduced by typing later arguments. It is possible the type inferred from the given arguments does not mention" {coq.term->string Key}),
+  refine.no_check This G []
+],
+  !.
+  
+func pp-sealed-goals list sealed-goal -> string.
+pp-sealed-goals L S :-
+  std.map L pp-sealed-goal PPL,
+  coq.pp->string (coq.pp.box (coq.pp.v 2) {std.intersperse (coq.pp.brk 0 0) PPL}) S.
+
+func pp-sealed-goal sealed-goal -> coq.pp.
+pp-sealed-goal (nabla G) PP :- pi x\ pp-sealed-goal (G x) PP.
+pp-sealed-goal (seal G) PP :- coq.goal->pp G PP.
+
+func main list sealed-goal -> list sealed-goal.
+main GL NGL :-
+%   std.findall (mixin-src _ _ _) L,
+%   coq.say "We solve" GL "\n\n",
+  coq.ltac.all (coq.ltac.try (coq.ltac.open main1)) GL NGL, !,
+  if (NGL = []) true (coq.warn "HB.tcsolver could not solve the following goals:\n" {pp-sealed-goals NGL}).
+
+}
