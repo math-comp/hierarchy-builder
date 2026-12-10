@@ -602,8 +602,14 @@ HB.builders Context C M & IsJoinMonad C M.
   (* OUTPUT BORKED *) HB.about IsMonad.Build.
   Print IsMonad.Build.
   (* HB.instance *)
-  Definition _xx := IsMonad.Build C M
-    (fun a b f => erefl) unit_join join_unit join_square.
+  #[refine]
+  Definition _xx := @IsMonad.Axioms_ C M _ _ _ _
+    (fun a b f => erefl) unit_join _ _ (* join_unit*).
+    apply: join_unit.
+    apply: join_square. 
+    
+    
+     join_unit join_square.
 HB.end.
 
 HB.mixin Record IsCoMonad (C : precat) (M : C -> C) & @IsPreFunctor C C M := {
